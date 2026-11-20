@@ -28,7 +28,8 @@ start-ui-stable-api: start-ui
 start-ui:
 	export GRAPHQL_API=$(GRAPHQL_API) \
 	&& export CALLBACK_URL=$(CALLBACK_URL) \
-	&& export AUTH_KEYCLOAK_ISSUER=$(AUTH_KEYCLOAK_ISSUER) \
+	&& export KEYCLOAK_FRONTEND_URL=$(KEYCLOAK_FRONTEND_URL) \
+	&& export AUTH_KEYCLOAK_ISSUER=$(KEYCLOAK_FRONTEND_URL)/realms/lagoon \
 	&& export AUTH_KEYCLOAK_SECRET=$(AUTH_KEYCLOAK_SECRET) \
 	&& docker compose -p $(CI_BUILD_TAG) --compatibility up -d ui --build
 

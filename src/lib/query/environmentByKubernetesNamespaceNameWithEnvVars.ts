@@ -15,6 +15,7 @@ export default gql`
         id
         name
         scope
+        hidden
       }
       pendingChanges {
         details
@@ -33,6 +34,7 @@ export default gql`
           id
           name
           scope
+          hidden
         }
       }
     }

@@ -28,6 +28,7 @@ export default gql`
         id
         name
         scope
+        hidden
       }
       environments {
         id

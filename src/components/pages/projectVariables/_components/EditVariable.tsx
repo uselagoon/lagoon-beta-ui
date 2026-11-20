@@ -4,7 +4,7 @@ import { EnvVariable } from '@/app/(routegroups)/(projectroutes)/projects/[proje
 import addOrUpdateEnvVariable from '@/lib/mutation/addOrUpdateEnvVariable';
 import { useMutation } from '@apollo/client';
 import { Sheet, Tooltip, TooltipContent, TooltipTrigger } from '@/ui-library';
-import { Edit2Icon } from 'lucide-react';
+import { Edit2Icon, Info } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Props = {
@@ -83,6 +83,7 @@ export const EditVariable: FC<Props> = ({ currentEnv, refetch, type, additionalC
           name,
           scope: scope.toUpperCase(),
           value,
+          ...(currentEnv.hidden ? { hidden: true } : {}),
         },
       },
     });
@@ -133,7 +134,16 @@ export const EditVariable: FC<Props> = ({ currentEnv, refetch, type, additionalC
                 label: 'Variable value',
                 placeholder: 'Enter variable value',
                 type: 'textarea',
-                inputDefault: currentEnv.value,
+                inputDefault: currentEnv.value ?? '',
+                info: currentEnv.hidden ? (
+                  <div className="flex gap-2 text-sm p-3 rounded-lg bg-blue-50 border border-blue-200 dark:bg-blue-950 dark:border-blue-800">
+                    <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                    <span className="text-blue-900 dark:text-blue-100">
+                      This variable's value is hidden. The current value cannot be shown, and the new value will also be
+                      hidden once saved.
+                    </span>
+                  </div>
+                ) : undefined,
                 required: true,
               },
             ]}
