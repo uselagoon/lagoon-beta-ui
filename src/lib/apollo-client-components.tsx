@@ -110,11 +110,23 @@ function makeClient(
         super();
         this.sseClient = createClient({
           url: SSE_URI,
-          // todo: fetch a new token on reconnect
-          retryAttempts: 3,
+          retryAttempts: 10,
+          // adds backoff so we don't spam on reconnect
+          retry: async (retries) => {
+            const delay = Math.min(1000 * 2 ** retries, 30_000) + Math.floor(Math.random() * 2700 + 300);
+            await new Promise((resolve) => setTimeout(resolve, delay));
+          },
+          on: {
+            connected: (reconnected) => {
+              if (reconnected) client.refetchQueries({ include: 'active' }).catch(() => {});
+            },
+          },
           headers: async () => {
             const data = await getSession();
-            if (!data?.access_token) return {} as Record<string, string>;
+            if (!data?.access_token) {
+              await manualSignOut();
+              throw new Error('No session for SSE subscription');
+            }
             return { authorization: `Bearer ${data.access_token}` };
           },
         });

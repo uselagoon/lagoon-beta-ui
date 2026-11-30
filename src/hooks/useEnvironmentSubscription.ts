@@ -1,4 +1,5 @@
 import { DocumentNode, Reference, StoreObject, useSubscription } from '@apollo/client';
+import type { ModifierDetails } from '@apollo/client/cache';
 
 import { useEnvContext } from '@/contexts/EnvContext';
 
@@ -25,10 +26,12 @@ export function useEnvironmentSubscription({
 }: Options) {
   const { DISABLE_SUBSCRIPTIONS } = useEnvContext();
   const disabled = DISABLE_SUBSCRIPTIONS?.toLowerCase() === 'true';
+  const fullKeys = [listField, `${listField}({"limit":null})`];
 
   useSubscription(subscription, {
     variables: { environment: environmentId },
     skip: disabled || environmentId === undefined,
+    errorPolicy: 'all',
     onData: ({ client, data }) => {
       const incoming = data.data?.[dataKey];
       if (!incoming) return;
@@ -52,13 +55,14 @@ export function useEnvironmentSubscription({
       cache.modify({
         id: environmentCacheId,
         fields: {
-          [listField]: ((existing: readonly Reference[] = [], { readField }: { readField: any }) => {
+          [listField]: ((existing: readonly Reference[] = [], { readField, storeFieldName }: ModifierDetails) => {
             const index = existing.findIndex(item => readField('id', item) === incoming.id);
             if (isDeleted) {
               return index === -1 ? existing : existing.filter((_, i) => i !== index);
             }
-            if (index === -1) return ref ? [ref, ...existing] : existing;
-            return existing;
+            if (index !== -1) return existing;
+            if (!fullKeys.includes(storeFieldName)) return existing;
+            return ref ? [ref, ...existing] : existing;
           }) as any,
         },
       });

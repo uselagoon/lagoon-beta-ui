@@ -4,9 +4,13 @@ export const taskChangedFragment = gql`
   fragment TaskChangedFields on Task {
     id
     name
+    taskName
     status
     created
+    started
+    completed
     service
+    adminOnlyView
   }
 `;
 
