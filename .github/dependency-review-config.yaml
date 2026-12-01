@@ -42,6 +42,7 @@ allow-dependencies-licenses:
 - 'pkg:npm/%40img/sharp-win32-arm64'
 - 'pkg:npm/%40img/sharp-win32-ia32'
 - 'pkg:npm/%40img/sharp-win32-x64'
+- 'pkg:npm/%40img/sharp-wasm32'
 # CC0-1.0: Pulled in by storybook
 - 'pkg:npm/type-fest'
 # CC0-1.0 AND MIT: Pulled in by typescript-eslint
