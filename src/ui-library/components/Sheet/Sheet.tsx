@@ -39,6 +39,7 @@ type SheetProps = React.ComponentProps<typeof Sheet> & {
 		required?: boolean;
 		options?: SelectProps['options'];
 		readOnly?: boolean;
+		info?: ReactNode;
 		triggerFieldUpdate?: boolean;
 		validate?: (value: string | boolean) => string | null;
 	}[];
@@ -211,6 +212,8 @@ export default function UISheet({
 										{field.required && <span className="text-red-500 ml-1">*</span>}
 									</Label>
 								)}
+
+								{field.info}
 
 								{(() => {
 									switch (field.type) {

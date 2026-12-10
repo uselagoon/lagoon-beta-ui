@@ -67,7 +67,7 @@ export const AddNewVariable: FC<Props> = ({ type, refetch, onClick, additionalCo
     },
   });
 
-  const createVariable = (name: string, scope: string, value: string) => {
+  const createVariable = (name: string, scope: string, value: string, hidden: boolean) => {
     return addVariable({
       variables: {
         input: {
@@ -77,13 +77,14 @@ export const AddNewVariable: FC<Props> = ({ type, refetch, onClick, additionalCo
           name,
           scope: scope.toUpperCase(),
           value,
+          ...(hidden ? { hidden: true } : {}),
         },
       },
     });
   };
 
-  const handleCreateVariable = (variable_name: string, variable_scope: string, variable_value: string) => {
-    createVariable(variable_name, variable_scope, variable_value).then(() => {
+  const handleCreateVariable = (variable_name: string, variable_scope: string, variable_value: string, hidden: boolean) => {
+    createVariable(variable_name, variable_scope, variable_value, hidden).then(() => {
       startTransition(async () => {
         await refetch();
       });
@@ -123,9 +124,14 @@ export const AddNewVariable: FC<Props> = ({ type, refetch, onClick, additionalCo
           type: 'textarea',
           required: true,
         },
+        {
+          id: 'variable_hidden',
+          label: 'Hidden (value cannot be viewed after saving)',
+          type: 'checkbox',
+        },
       ]}
-      buttonAction={(_, { variable_name, variable_scope, variable_value }) => {
-        handleCreateVariable(variable_name, variable_scope, variable_value);
+      buttonAction={(_, { variable_name, variable_scope, variable_value, variable_hidden }) => {
+        handleCreateVariable(variable_name, variable_scope, variable_value, variable_hidden === true);
       }}
     />
   );
