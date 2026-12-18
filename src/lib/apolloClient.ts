@@ -1,4 +1,4 @@
-import { ApolloClient, ApolloLink, HttpLink, InMemoryCache, FetchResult, Observable, Operation } from '@apollo/client';
+import { ApolloClient, ApolloLink, HttpLink, InMemoryCache, FetchResult, Observable, Operation, ServerError } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { getMainDefinition } from '@apollo/client/utilities';
@@ -6,6 +6,7 @@ import { registerApolloClient } from '@apollo/experimental-nextjs-app-support';
 import { print } from 'graphql';
 // subscsriptions
 import { createClient } from 'graphql-sse';
+import { redirect } from 'next/navigation';
 
 import { auth } from '../auth';
 
@@ -81,7 +82,7 @@ export const { getClient, PreloadQuery, query } = registerApolloClient(async () 
     }
   });
 
-  return new ApolloClient({
+  const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: ApolloLink.from([
       errorLink,
@@ -89,4 +90,14 @@ export const { getClient, PreloadQuery, query } = registerApolloClient(async () 
       typeof window === 'undefined' ? httpLink : HttpSseLink(),
     ]),
   });
+
+  // redirect to login on 401 errors
+  const query = client.query.bind(client);
+  client.query = (options =>
+    query(options).catch(error => {
+      if ((error?.networkError as ServerError | undefined)?.statusCode === 401) redirect('/api/login');
+      throw error;
+    })) as typeof client.query;
+
+  return client;
 });
