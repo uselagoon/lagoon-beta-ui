@@ -2,6 +2,7 @@
 
 import { useSession } from 'next-auth/react';
 import { useEnvContext } from '@/contexts/EnvContext';
+import { clearWHTokenCache } from '@/hooks/useWHTokenPermission';
 
 import { ApolloLink, HttpLink, ServerError, FetchResult, Observable, Operation } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
@@ -11,6 +12,7 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { ApolloClient, ApolloNextAppProvider, InMemoryCache } from '@apollo/experimental-nextjs-app-support';
 import { createClient } from 'graphql-sse';
 import { print } from 'graphql';
+import { toast } from 'sonner';
 import manualSignOut from 'utils/manualSignOut';
 
 /*
@@ -154,8 +156,12 @@ function makeClient(
     }
     if (networkError) {
       console.log('[Network error]', networkError);
-      if ((networkError as ServerError)?.statusCode === 401) {
-        manualSignOut();
+      if ((networkError as ServerError)?.statusCode === 401 && typeof window !== 'undefined') {
+        clearWHTokenCache();
+        // majority of 401's are going to be session related, render a toast and redirect to login
+        toast.error('Your session has expired. Redirecting you to log in', { id: 'session-expired' });
+        setTimeout(() => window.location.assign('/api/login'), 2000);
+        return new Observable(() => {});
       }
     }
   });
