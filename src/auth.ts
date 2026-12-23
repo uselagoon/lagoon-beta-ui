@@ -2,6 +2,9 @@ import NextAuth, { Account } from 'next-auth';
 import { JWT } from 'next-auth/jwt';
 import 'next-auth/jwt';
 import Keycloak from 'next-auth/providers/keycloak';
+import { NextResponse } from 'next/server';
+
+import { CURRENT_PATH_HEADER, getLoginUrl } from '@/lib/auth/loginUrl';
 
 const refresh_timout = 10_000;
 
@@ -58,11 +61,7 @@ function isRefreshTokenExpired(refreshToken?: string): boolean {
 
 const isInvalidGrant = (e: any): boolean => e?.error === 'invalid_grant';
 
-const loginRedirect = (nextUrl: URL) => {
-  const loginUrl = new URL('/api/login', nextUrl);
-  loginUrl.searchParams.set('callbackUrl', nextUrl.pathname + nextUrl.search);
-  return Response.redirect(loginUrl);
-}
+const loginRedirect = (nextUrl: URL) => Response.redirect(getLoginUrl(nextUrl));
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -76,7 +75,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     strategy: 'jwt',
   },
   callbacks: {
-    async authorized({ auth, request: { nextUrl } }) {
+    async authorized({ auth, request }) {
+      const { nextUrl } = request;
       const isLoggedIn = !!auth?.user;
       const isOnLogin = nextUrl.pathname === '/api/login';
       if (isOnLogin) return true;
@@ -86,7 +86,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (auth?.error === 'RefreshTokenError') {
         return loginRedirect(nextUrl);
       }
-      return true;
+      // pass the current page on to server components, so a 401 there can send the user back to it after login
+      const headers = new Headers(request.headers);
+      headers.set(CURRENT_PATH_HEADER, nextUrl.pathname + nextUrl.search);
+      return NextResponse.next({ request: { headers } });
     },
     async jwt({ token, account }: { token: JWT; account?: Account | null | undefined }): Promise<JWT> {
       if (account) {
