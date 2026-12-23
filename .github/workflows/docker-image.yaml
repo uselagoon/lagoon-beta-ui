@@ -121,12 +121,14 @@ jobs:
           images: |
             ${{ env.IMAGE_NAME }}
             ghcr.io/${{ env.IMAGE_NAME }}
+          flavor: |
+            suffix=-${{ matrix.arch }},onlatest=true
           tags: |
-            type=edge,suffix=-${{ matrix.arch }},enable={{is_default_branch}}
-            type=raw,value=${{ needs.prepare.outputs.docker_tag }},suffix=-${{ matrix.arch }},enable={{is_default_branch}}
-            type=ref,event=tag,suffix=-${{ matrix.arch }}
-            type=ref,event=pr,suffix=-${{ matrix.arch }}
-            type=ref,event=branch,suffix=-${{ matrix.arch }}
+            type=edge,enable={{is_default_branch}}
+            type=raw,value=${{ needs.prepare.outputs.docker_tag }},enable={{is_default_branch}}
+            type=ref,event=tag
+            type=ref,event=pr
+            type=ref,event=branch
 
       - name: Build arch image
         id: build
