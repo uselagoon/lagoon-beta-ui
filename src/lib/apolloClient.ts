@@ -5,7 +5,10 @@ import { registerApolloClient } from '@apollo/experimental-nextjs-app-support';
 import { print } from 'graphql';
 // subscsriptions
 import { createClient } from 'graphql-sse';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+
+import { CURRENT_PATH_HEADER, getLoginPath } from '@/lib/auth/loginUrl';
 
 import { auth } from '../auth';
 
@@ -92,8 +95,11 @@ export const { getClient, PreloadQuery, query } = registerApolloClient(async () 
   // redirect to login on 401 errors
   const query = client.query.bind(client);
   client.query = (options =>
-    query(options).catch(error => {
-      if ((error?.networkError as ServerError | undefined)?.statusCode === 401) redirect('/api/login');
+    query(options).catch(async error => {
+      if ((error?.networkError as ServerError | undefined)?.statusCode === 401) {
+        // the middleware passes the current page on, so the user comes back to it after logging in
+        redirect(getLoginPath((await headers()).get(CURRENT_PATH_HEADER)));
+      }
       throw error;
     })) as typeof client.query;
 

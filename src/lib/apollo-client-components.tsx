@@ -3,6 +3,7 @@
 import { useSession } from 'next-auth/react';
 import { useEnvContext } from '@/contexts/EnvContext';
 import { clearWHTokenCache } from '@/hooks/useWHTokenPermission';
+import { getLoginUrl } from '@/lib/auth/loginUrl';
 
 import { ApolloLink, HttpLink, ServerError, FetchResult, Observable, Operation } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
@@ -171,7 +172,9 @@ function makeClient(
         clearWHTokenCache();
         // majority of 401's are going to be session related, render a toast and redirect to login
         toast.error('Your session has expired. Redirecting you to log in', { id: 'session-expired' });
-        setTimeout(() => window.location.assign('/api/login'), 2000);
+        // keep the current page so the user comes back to it after logging in
+        const loginUrl = getLoginUrl(new URL(window.location.href));
+        setTimeout(() => window.location.assign(loginUrl), 2000);
         return new Observable(() => {});
       }
     }
