@@ -14,7 +14,8 @@ export type EnvVariable = {
   id: number;
   name: string;
   scope: string;
-  value?: string;
+  value?: string | null;
+  hidden?: boolean;
 };
 
 type Project = {

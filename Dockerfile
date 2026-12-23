@@ -5,7 +5,12 @@ WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile --network-timeout 300000
 
-COPY . /app/
+# Config files change rarely; copy before source so source edits keep them cached
+COPY tsconfig.json next.config.mjs postcss.config.mjs next-env.d.ts overrides.json extensions.json plugins.json .env.defaults ./
+COPY scripts ./scripts
+COPY utils ./utils
+COPY public ./public
+COPY src ./src
 # Run next build directly to skip the uilib:update upgrade step (yarn build)
 # which makes an extra network call and bypasses the frozen lockfile
 RUN yarn next build
@@ -15,23 +20,16 @@ FROM uselagoon/node-22:latest
 
 WORKDIR /app
 
-# Standalone output bundles only the necessary server-side dependencies,
+# Ordered from least to most frequently changing to maximise layer cache hits
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json /app/yarn.lock /app/next.config.mjs /app/tsconfig.json /app/postcss.config.mjs /app/overrides.json /app/extensions.json ./
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/utils ./utils
+COPY --from=builder /app/public ./public
+# Standalone output bundles only the necessary server-side dependencies
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/overrides.json ./overrides.json
-
-# Required for extensions
-COPY --from=builder /app/extensions.json ./extensions.json
 COPY --from=builder /app/src ./src
-COPY --from=builder /app/utils ./utils
-COPY --from=builder /app/scripts ./scripts
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/yarn.lock ./yarn.lock
-COPY --from=builder /app/next.config.mjs ./next.config.mjs
-COPY --from=builder /app/tsconfig.json ./tsconfig.json
-COPY --from=builder /app/postcss.config.mjs ./postcss.config.mjs
 
 COPY auth-entrypoint.sh /lagoon/entrypoints/99-auth-entrypoint.sh
 
