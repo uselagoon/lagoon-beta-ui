@@ -13,6 +13,7 @@ import removeTokenFromProject from '@/lib/mutation/removeTokenFromProject';
 import updateProjectWebhookToken from '@/lib/mutation/updateProjectWebhookToken';
 import { useWHTokenPermission } from '@/hooks/useWHTokenPermission';
 import { RegenerateWebhookToken } from '@/components/regenerateWebhookToken/RegenerateWebhookToken';
+import { RotatePrivateKey } from '@/components/rotatePrivateKey/RotatePrivateKey';
 import { toast } from 'sonner';
 import { HighlightedText } from '@/components/cancelDeployment/styles';
 
@@ -165,6 +166,12 @@ export default function ProjectDetailsPage(props: ProjectDetailsProps) {
         </div>
       </>
     ),
+    lowercaseValue: true,
+  });
+  detailItems.push({
+    key: 'private_key',
+    title: 'PRIVATE KEY',
+    children: <RotatePrivateKey projectId={project.id} projectName={project.name} />,
     lowercaseValue: true,
   });
   if (project.organizationDetails) {
