@@ -63,6 +63,9 @@ export const VariablesDataTableColumns = (
     accessorKey: 'value',
     header: 'Value',
     cell: ({ row }) => {
+      if (row.original.hidden) {
+        return <span className="italic text-muted-foreground">Value hidden</span>;
+      }
       const value = row.original.value ?? '';
       return <>{value ? <CopyToClipboard withToolTip text={value} type="hiddenWithIcon" /> : ''}</>;
     },

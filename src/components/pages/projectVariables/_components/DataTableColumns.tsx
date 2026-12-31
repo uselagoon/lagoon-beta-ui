@@ -44,6 +44,9 @@ export const ProjectEnvVarsFullColumns = (projectName: string, refetch: () => vo
       header: 'Value',
       width: '40%',
       cell: ({ row }) => {
+        if (row.original.hidden) {
+          return <span className="italic text-muted-foreground">Value hidden</span>;
+        }
         const value = row.original.value ?? '';
         return <>{value ? <CopyToClipboard withToolTip text={value} type="hiddenWithIcon" /> : ''}</>;
       },
@@ -83,6 +86,9 @@ export const getEnvVarsColumns = (projectName: string, environmentName: string, 
       header: 'Value',
       width: '40%',
       cell: ({ row }) => {
+        if (row.original.hidden) {
+          return <span className="italic text-muted-foreground">Value hidden</span>;
+        }
         const value = row.original.value ?? '';
         return <>{value ? <CopyToClipboard withToolTip text={value} type="hiddenWithIcon" /> : ''}</>;
       },
@@ -133,6 +139,9 @@ export const ProjectEnvVarsFullColumnsNoActions = () =>
       header: 'Value',
       width: '20%',
       cell: ({ row }) => {
+        if (row.original.hidden) {
+          return <span className="italic text-muted-foreground">Value hidden</span>;
+        }
         const value = row.original.value ?? '';
         return <>{value ? <CopyToClipboard withToolTip text={value} type="hiddenWithIcon" /> : ''}</>;
       },

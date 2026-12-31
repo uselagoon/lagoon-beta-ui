@@ -7,7 +7,8 @@ export type OrgEnvVariable = {
   id: number;
   name: string;
   scope: string;
-  value?: string;
+  value?: string | null;
+  hidden?: boolean;
 };
 
 type Organization = {
